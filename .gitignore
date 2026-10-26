@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.qodo/
+.env
+.vscode/
+*.log
+data/
+src/data/
+*.db
+*.sqlite
+*.sqlite3
+*.pdf

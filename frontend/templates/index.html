@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Digital Twin</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <header>
+        <h1>Financial Digital Twin Dashboard</h1>
+    </header>
+    <main>
+        <section id="controls">
+            <label for="twinId">Twin ID:</label>
+            <input type="text" id="twinId" placeholder="Enter twin ID" />
+            <button id="healthBtn">Health Check</button>
+            <button id="stateBtn">Get Twin State</button>
+            <button id="forecastBtn">30‑Day Forecast</button>
+            <button id="rlBtn">Run RL Action</button>
+        </section>
+        <section id="output">
+            <pre id="result"></pre>
+        </section>
+    </main>
+    <input type="text" id="jwtToken" placeholder="Enter JWT token" style="margin-left:10px;" />
+  const apiBase = 'http://127.0.0.1:8000/api/v1';
+  const twinIdEl = document.getElementById('twinId');
+  function getAuthHeaders() {
+      const token = document.getElementById('jwtToken').value.trim();
+      return token ? { 'Authorization': `Bearer ${token}` } : {};
+  }
+  async function callEndpoint(path, options = {}) {
+    const headers = { ...getAuthHeaders(), ...(options.headers || {}) };
+    try {
+      const resp = await fetch(path, { ...options, headers });
+      const data = await resp.json();
+      showResult(data);
+    } catch (e) {
+      showResult({ error: e.message });
+    }
+  }
+</script>
+        document.getElementById('healthBtn').addEventListener('click', () => {
+            callEndpoint(`${apiBase}/health`);
+        });
+
+        document.getElementById('stateBtn').addEventListener('click', () => {
+            const id = twinIdEl.value.trim();
+            if (!id) return alert('Enter a twin ID');
+            callEndpoint(`${apiBase}/twin/${id}`);
+        });
+
+        document.getElementById('forecastBtn').addEventListener('click', () => {
+            const id = twinIdEl.value.trim();
+            if (!id) return alert('Enter a twin ID');
+            callEndpoint(`${apiBase}/twin/${id}/forecast`);
+        });
+
+        document.getElementById('rlBtn').addEventListener('click', async () => {
+            const id = twinIdEl.value.trim();
+            if (!id) return alert('Enter a twin ID');
+            const payload = { days_to_next_fixed_debit: 5, fixed_debit_amount_due: 0.0 };
+            await callEndpoint(`${apiBase}/twin/${id}/rl-action`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+        });
+    </script>
+</body>
+</html>
