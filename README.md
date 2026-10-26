@@ -27,6 +27,20 @@ Copy-Item .env.example .env
 
 Edit `.env` and set a unique `ADMIN_USER` and strong `ADMIN_PASS`. The dashboard will not use default administrator credentials.
 
+## Deploy on Streamlit Community Cloud
+
+1. Create an app from this repository, select the `main` branch, and set the main file to `frontend/app.py`.
+2. In the app's **Settings → Secrets**, add credentials in TOML format:
+
+   ```toml
+   ADMIN_USER = "your-admin-name"
+   ADMIN_PASS = "use-a-long-unique-password"
+   ```
+
+3. Save the secrets and deploy or reboot the app. Use those values on the dashboard login screen.
+
+Keep `.streamlit/secrets.toml` and `.env` local; neither should be committed. Local runs continue to read `ADMIN_USER` and `ADMIN_PASS` from `.env`.
+
 ### Streamlit dashboard
 
 ```powershell

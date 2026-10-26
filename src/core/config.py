@@ -1,4 +1,5 @@
 import os
+from collections.abc import Mapping
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -23,3 +24,14 @@ class Settings(BaseModel):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
 
 settings = Settings()
+
+
+def get_admin_credentials(
+    streamlit_secrets: Optional[Mapping[str, str]] = None,
+) -> tuple[Optional[str], Optional[str]]:
+    """Prefer Streamlit Cloud secrets, falling back to local environment settings."""
+    secrets = streamlit_secrets if streamlit_secrets is not None else {}
+    return (
+        secrets.get("ADMIN_USER") or settings.DEFAULT_ADMIN_USER,
+        secrets.get("ADMIN_PASS") or settings.DEFAULT_ADMIN_PASS,
+    )

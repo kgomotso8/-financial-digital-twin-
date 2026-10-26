@@ -16,6 +16,7 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+from streamlit.errors import StreamlitSecretNotFoundError
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -28,7 +29,7 @@ from src.brain.memory_store import EpisodicMemoryStore
 from src.brain.bicameral_brain import BicameralCognitiveCore
 from src.brain.naive_engine import naive_engine
 from src.brain.unsupervised import UnsupervisedBehavioralEngine
-from src.core.config import settings
+from src.core.config import get_admin_credentials, settings
 from src.core.models import MicroSweepProposal
 from src.document.export_engine import export_to_pdf
 from src.document.ingestion_engine import DocumentIngestionEngine
@@ -122,9 +123,18 @@ if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
 if not st.session_state.authenticated:
-    if not settings.DEFAULT_ADMIN_USER or not settings.DEFAULT_ADMIN_PASS:
+    try:
+        cloud_secrets = st.secrets
+        admin_user, admin_pass = get_admin_credentials(cloud_secrets)
+    except StreamlitSecretNotFoundError:
+        admin_user, admin_pass = get_admin_credentials()
+
+    if not admin_user or not admin_pass:
         st.error("Administrator sign-in is not configured.")
-        st.info("Set ADMIN_USER and ADMIN_PASS in your .env file, then restart the app.")
+        st.info(
+            "Set ADMIN_USER and ADMIN_PASS in your local .env file or in "
+            "Streamlit Cloud app settings under Secrets."
+        )
         st.stop()
 
     # Institutional Login UI
@@ -145,7 +155,7 @@ if not st.session_state.authenticated:
                 submit = st.form_submit_button("Authorize Access", width="stretch")
 
                 if submit:
-                    if username == settings.DEFAULT_ADMIN_USER and password == settings.DEFAULT_ADMIN_PASS:
+                    if username == admin_user and password == admin_pass:
                         st.session_state.authenticated = True
                         st.rerun()
                     else:
